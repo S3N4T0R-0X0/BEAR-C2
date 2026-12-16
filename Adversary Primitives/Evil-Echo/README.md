@@ -1,10 +1,12 @@
 # Evil-Echo
+
 A security research tool for covert payload delivery over audio steganography via MP3 files, with automated Windows execution.
-Evil-Echo is a POC security research project demonstrating how an arbitrary file can be hidden inside an ordinary MP3 audio track, uploaded to a public cloud storage service, and retrieved and executed automatically on a target Windows machine — **using only the Windows OS's built-in capabilities** (WinHTTP, PowerShell) and no external tools.
+
+**Evil-Echo** is a POC security research project demonstrating how an arbitrary file can be hidden inside an ordinary MP3 audio track, uploaded to a public cloud storage service, and retrieved and executed automatically on a target Windows machine — **using only the Windows OS's built-in capabilities** (WinHTTP, PowerShell) and no external tools.
 
 <img width="1344" height="756" alt="Untitled" src="https://github.com/user-attachments/assets/47e5413d-4756-4a8f-acd6-4711d37a94f9" />
 
-
+A special thanks to **[Mahmoud Mohamed](https://www.linkedin.com/in/m4v3x/)** for his valuable contribution to this security research.
 
 It was built as a proof-of-concept to explore:
 - Covert-channel data exfiltration / ingress through audio
@@ -21,29 +23,94 @@ Because the tones are widely separated and use step spacing of 250 Hz, the signa
 
 ---
 
+## Stage 1: Payload Encoding (File → MP3)
+
+In the first stage, the payload script (`PowerRatankba.ps1`) is converted into an audio file (`poc.MP3`) using the 2-band MFSK (MP3X) encoder. This stage transforms any arbitrary file into a robust, compression-resistant audio signal that looks and behaves like a normal MP3 track.
+
+<img width="653" height="383" alt="Screenshot From 2026-12-16 05-03-50" src="https://github.com/user-attachments/assets/536dabcb-f901-406b-90d7-3cf78a12ef9e" />
+
+**Command:**
+
+```bash
+python3 file_to_mp3.py PowerRatankba.ps1 poc.MP3
+```
+
+**Observed execution details:**
+
+- Input file: `PowerRatankba.ps1` — 18.1 KB (18,487 bytes)
+- RS-encoded size: ~21,201 bytes (symbols)
+- Encoded output: 21,155 symbols after Reed-Solomon (255,223) encoding with 32 ECC bytes
+- Tone bank: 256 precomputed combined A+B tones (16 high nibbles × 16 low nibbles)
+- Audio length: 1,060 seconds (~17 minutes 40 seconds) at 50 ms/symbol
+- Estimated & final MP3 size: ~40.4 MB (320 kbps CBR, streamed via ffmpeg libmp3lame)
+- Original payload CRC32: `0x619604B8`
+
+**How the encoding works:**
+
+1. The payload is wrapped with a 12-byte header (`MP3X` magic + 4-byte length + 4-byte CRC32).
+2. `reedsolo.RSCodec(32)` encodes the payload into 21,155 symbols (each symbol is one byte).
+3. Each byte is mapped to a 50 ms audio symbol using two simultaneous sine tones:
+   - Band A: `1000 Hz + 250 Hz × high nibble`
+   - Band B: `6000 Hz + 250 Hz × low nibble`
+4. Raw 16-bit mono PCM at 44.1 kHz is streamed into ffmpeg, producing `poc.MP3` at 320 kbps.
+
+At the same stage on Kali, the Windows decoder is cross-compiled from `mp3_to_file.cpp`:
+
+```bash
+x86_64-w64-mingw32-g++ -O2 -std=c++17 mp3_to_file.cpp \
+    -o decode_mp3x.exe -static -lwinhttp -lws2_32
+```
+
+---
+
+## Stage 2: Cloud Hosting (Google Drive)
+
+In the second stage, the generated `poc.MP3` is uploaded to Google Drive so it can be retrieved by the target Windows machine. This stage leverages a trusted, high-reputation cloud service to host the steganographic audio file, enabling reliable and stealthy delivery over normal HTTPS traffic.
+
+<img width="766" height="263" alt="Screenshot From 2026-12-16 05-09-25" src="https://github.com/user-attachments/assets/2e9e3d56-e481-474e-b27f-195388e03d58" />
+
+**Setup steps:**
+
+1. Open Google Drive (My Drive) in a browser.
+2. Upload `poc.MP3` (the 40.4 MB audio file generated in Stage 1).
+3. Right-click the uploaded file → Share → set access to "Anyone with the link".
+4. Copy the share link (format: `https://drive.google.com/file/d/<FILE_ID>/view?usp=sharing`).
+5. Update the `DRIVE_URL` constant in `mp3_to_file.cpp` with this link, then recompile `decode_mp3x.exe`.
+
+**Why Google Drive works reliably:**
+
+- The share link is converted by the decoder into a direct-download URL:  
+  `https://drive.google.com/uc?export=download&id=<FILE_ID>`
+- WinHTTP follows redirects and handles Google Drive's "virus scan confirmation" page by parsing the `confirm=` token if the file is large.
+- Because Drive is a trusted, high-reputation domain, the download blends into normal HTTPS traffic and bypasses simple domain blocklists.
+
+**Resulting delivery chain:**
+
+1. Uploaded file: `poc.MP3` on Google Drive (My Drive)
+2. Target download path: Windows host → WinHTTP GET → `drive.google.com/uc?export=download&id=<FILE_ID>` → local `poc.MP3`
+3. Next step: `decode_mp3x.exe` decodes `poc.MP3` → reconstructs `PowerRatankba.ps1` as `ll.ps1` → executes it via PowerShell.
+
+---
+
 ## Security Relevance
 
 This tool demonstrates several techniques relevant to defensive security:
-Steganographic audio channels
+
+### Steganographic Audio Channels
 
 The MP3X format is a POC for covert data transmission through audio files. Unlike LSB steganography (which is fragile to any lossy codec), MFSK modulation survives MP3 compression because the tones are separated by 250 Hz and occupy a relatively narrow band. Any file (including PowerShell scripts) can be encoded this way.
 
-Defensive implications:
+**Defensive implications:**
 
 - File content inspection (AV, DLP) will not see the payload — it looks like valid MP3 audio
-
 - Network monitoring sees an ordinary MP3 download
-
 - Email attachment scanning is bypassed
 
-Trusted-cloud delivery
+### Trusted-Cloud Delivery
 
 Using Google Drive as the delivery mechanism means:
 
-- Traffic goes to a trusted, high-reputation domain (drive.google.com)
-
+- Traffic goes to a trusted, high-reputation domain (`drive.google.com`)
 - TLS is normal
-
 - Content-type inspection at the network layer is difficult (it's an audio file)
-
-
+```
