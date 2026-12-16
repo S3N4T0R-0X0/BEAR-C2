@@ -100,7 +100,7 @@ In the third stage, the compiled decode_mp3x.exe is run on the target Windows ma
 
 This completes the end-to-end chain: encode → host → download → decode → execute, using only native Windows components and a normal-looking MP3 file.
 
-## Stage 4: PowerRatankba.ps1  (Backdoor)
+## Stage 4: PowerRatankba.ps1 (Backdoor)
 
 This PowerShell script is a reverse shell with persistence, meaning it allows an attacker to gain remote access to the infected machine and ensures it runs every time the system starts.
 
@@ -138,4 +138,3 @@ Using Google Drive as the delivery mechanism means:
 - Traffic goes to a trusted, high-reputation domain (`drive.google.com`)
 - TLS is normal
 - Content-type inspection at the network layer is difficult (it's an audio file)
-```
