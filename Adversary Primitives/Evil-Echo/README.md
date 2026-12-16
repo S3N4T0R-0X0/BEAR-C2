@@ -6,7 +6,7 @@ A security research tool for covert payload delivery over audio steganography vi
 
 <img width="1344" height="756" alt="Untitled" src="https://github.com/user-attachments/assets/47e5413d-4756-4a8f-acd6-4711d37a94f9" />
 
-A special thanks to **[Mahmoud Mohamed](https://www.linkedin.com/in/m4v3x/)** for his valuable contribution to this security research.
+A special thanks to **[Mohamed Montaser](https://www.linkedin.com/in/m-montaser?utm_source=share_via&utm_content=profile&utm_medium=member_android)** for his valuable contribution to this security research.
 
 It was built as a proof-of-concept to explore:
 - Covert-channel data exfiltration / ingress through audio
