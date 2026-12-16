@@ -100,6 +100,21 @@ In the third stage, the compiled decode_mp3x.exe is run on the target Windows ma
 
 This completes the end-to-end chain: encode → host → download → decode → execute, using only native Windows components and a normal-looking MP3 file.
 
+## Stage 4: PowerRatankba.ps1  (Backdoor)
+
+This PowerShell script is a reverse shell with persistence, meaning it allows an attacker to gain remote access to the infected machine and ensures it runs every time the system starts.
+
+<img width="1265" height="596" alt="Screenshot From 2026-12-16 06-05-36" src="https://github.com/user-attachments/assets/820ec8a6-83fd-4e17-838d-e15c4a8e9cfc" />
+
+Once connected:
+
+- waits for commands from the attacker.
+
+- executes the commands on the victim’s machine.
+
+- sends the command output back to the attacker.
+
+Persistence (Runs at Startup): The script modifies the Windows Registry (Run key) to automatically start on reboot. Every time the user logs in, the malicious script executes again, ensuring the attacker regains control.
 
 
 ## Security Relevance
