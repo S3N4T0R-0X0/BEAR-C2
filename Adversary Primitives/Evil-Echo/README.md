@@ -21,10 +21,6 @@ Because the tones are widely separated and use step spacing of 250 Hz, the signa
 
 ---
 
-
-
-
-
 ## Security Relevance
 
 This tool demonstrates several techniques relevant to defensive security:
@@ -34,22 +30,20 @@ The MP3X format is a POC for covert data transmission through audio files. Unlik
 
 Defensive implications:
 
-    File content inspection (AV, DLP) will not see the payload — it looks like valid MP3 audio
+- File content inspection (AV, DLP) will not see the payload — it looks like valid MP3 audio
 
-    Network monitoring sees an ordinary MP3 download
+- Network monitoring sees an ordinary MP3 download
 
-    Email attachment scanning is bypassed
+- Email attachment scanning is bypassed
 
 Trusted-cloud delivery
 
 Using Google Drive as the delivery mechanism means:
 
-    Traffic goes to a trusted, high-reputation domain (drive.google.com)
+- Traffic goes to a trusted, high-reputation domain (drive.google.com)
 
-    TLS is normal
+- TLS is normal
 
-    Domain-based blocklists don't apply
-
-    Content-type inspection at the network layer is difficult (it's an audio file)
+- Content-type inspection at the network layer is difficult (it's an audio file)
 
 
