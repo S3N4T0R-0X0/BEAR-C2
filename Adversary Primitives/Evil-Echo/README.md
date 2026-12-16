@@ -92,6 +92,16 @@ In the second stage, the generated `poc.MP3` is uploaded to Google Drive so it c
 
 ---
 
+## Stage 3: Target Execution (Windows)
+
+In the third stage, the compiled decode_mp3x.exe is run on the target Windows machine. It downloads the MP3 from Google Drive using only built-in WinHTTP, demultiplexes the 2-band MFSK signal, applies Reed-Solomon error correction, verifies the CRC32, writes the recovered payload, executes it via PowerShell, and optionally installs persistence.
+
+<img width="992" height="539" alt="photo_2026-12-16_05-52-10" src="https://github.com/user-attachments/assets/4921865d-e987-4ca7-87d9-dfa0c1b40a83" />
+
+This completes the end-to-end chain: encode → host → download → decode → execute, using only native Windows components and a normal-looking MP3 file.
+
+
+
 ## Security Relevance
 
 This tool demonstrates several techniques relevant to defensive security:
