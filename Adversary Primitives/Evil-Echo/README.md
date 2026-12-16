@@ -88,7 +88,7 @@ In the second stage, the generated `poc.MP3` is uploaded to Google Drive so it c
 
 1. Uploaded file: `poc.MP3` on Google Drive (My Drive)
 2. Target download path: Windows host → WinHTTP GET → `drive.google.com/uc?export=download&id=<FILE_ID>` → local `poc.MP3`
-3. Next step: `decode_mp3x.exe` decodes `poc.MP3` → reconstructs `PowerRatankba.ps1` as `ll.ps1` → executes it via PowerShell.
+3. Next step: `decode_mp3x.exe` decodes `poc.MP3` → reconstructs `PowerRatankba.ps1` → executes it via PowerShell.
 
 ---
 
