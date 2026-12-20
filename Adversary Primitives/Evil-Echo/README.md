@@ -77,6 +77,9 @@ In the second stage, the generated `poc.MP3` is uploaded to Google Drive so it c
 4. Copy the share link (format: `https://drive.google.com/file/d/<FILE_ID>/view?usp=sharing`).
 5. Update the `DRIVE_URL` constant in `mp3_to_file.cpp` with this link, then recompile `decode_mp3x.exe`.
 
+<img width="924" height="583" alt="Screenshot From 2026-12-20 04-42-38" src="https://github.com/user-attachments/assets/8c15a6ac-af9c-47cb-af55-bb9a64cf3fbf" />
+
+
 **Why Google Drive works reliably:**
 
 - The share link is converted by the decoder into a direct-download URL:  
