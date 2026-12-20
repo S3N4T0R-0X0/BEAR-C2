@@ -1,6 +1,9 @@
 # Evil-Echo
-
 A security research tool for covert payload delivery over audio steganography via MP3 files, with automated Windows execution.
+
+> [!CAUTION]
+> **Important Notice**: This project is strictly for educational, research, and defensive security purposes only. Unauthorized use of these techniques may violate laws and result in serious legal consequences.
+
 
 **Evil-Echo** is a POC security research project demonstrating how an arbitrary file can be hidden inside an ordinary MP3 audio track, uploaded to a public cloud storage service, and retrieved and executed automatically on a target Windows machine — **using only the Windows OS's built-in capabilities** (WinHTTP, PowerShell) and no external tools.
 
