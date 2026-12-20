@@ -120,6 +120,8 @@ Once connected:
 
 Persistence (Runs at Startup): The script modifies the Windows Registry (Run key) to automatically start on reboot. Every time the user logs in, the malicious script executes again, ensuring the attacker regains control.
 
+<img width="1366" height="741" alt="Screenshot From 2026-12-20 05-00-08" src="https://github.com/user-attachments/assets/1ce6efe5-c88e-4ec7-87b5-0bb500f14dc5" />
+
 
 ## Security Relevance
 
